@@ -1,53 +1,34 @@
-"""Спецификации функций модуля оценки рентабельности скважины (Вариант А). 
- 
-Практическое занятие № 1. Выполнено в паре. 
-""" 
- 
-OIL_DENSITY: float=850.0 # кг/м³ 
-M_MIN_THRESHOLD: float=8.0+0.5*((28+30)%10)
+"""Вспомогательные расчёты телеметрии куста скважин (Вариант Б)."""
 
-def read_valid_param(prompt: str, min_val: float, max_val: float) -> float: 
-    pass 
- 
- 
-def calc_oil_volume(q_liq: float, w_pct: float) -> float: 
-    return q_liq*(1-w_pct/100.0)
- 
- 
-def calc_oil_mass(q_oil: float, density: float = OIL_DENSITY) -> float: 
-    return q_oil*density/1000.0
- 
-def evaluate_profitability(m_oil: float, m_min: float=M_MIN_THRESHOLD, w_pct: float=0.0) -> str: 
-    """Определяет категорию рентабельности скважины по массовому дебиту нефти. 
-    """ 
-    if w_pct==100.0:
-        return "Чистая вода (авария)"
-    if m_oil<m_min: 
-        return "Убыточна (стоп)" 
-    elif m_oil<3*m_min: 
-        return "Рентабельна (база)" 
-    else: 
-        return "Высокодебитная (приоритет)" 
- 
- 
-if __name__ == "__main__": 
-    print("ПРОВЕРКА СПЕЦИФИКАЦИЙ МОДУЛЯ (Вариант А)") 
-    print("=" * 45) 
+from typing import Any
 
-    test_q_liq=50+3*((28+30)%25)
-    test_w=15+2*((28+30)%35)
+N = 28 + 30
 
-    q_oil=calc_oil_volume(test_q_liq, test_w)
-    m_oil=calc_oil_mass(q_oil)
 
-    print(f"Входные данные Qж = {test_q_liq} м^3/сут, W = {test_w}%, M_min = {M_MIN_THRESHOLD} т/сут")
-    print(f"Расчётный объёмный дебит Qн = {q_oil:.2f} т/сут")
-    print(f"Расчётный массовый дебит Мн = {m_oil:.2f} т/сут")
+def calc_drawdown_mpa(p_res_mpa: float, p_bhp_mpa: float) -> float:
+    """Вычисляет депрессию на пласт (МПа)."""
+    return p_res_mpa - p_bhp_mpa
 
-    status = evaluate_profitability(m_oil, w_pct=test_w) 
 
-    print(f"Статус: {status}")
-    print("-" * 45)
-    print("Прогноз аналитика: Рентабельна (база)")
-    print(f"Факт программы: {status}")
+def evaluate_telemetry_mode(mode: str, p_res_mpa: float, p_bhp_mpa: float) -> str:
+    """Проверяет режим работы относительно давлений."""
+    if mode == "PUMPING" and p_bhp_mpa > p_res_mpa:
+        return "Авария: забойное давление выше пластового"
+    if mode == "SHUT_IN":
+        return "Остановлена"
+    if mode == "FLOWING":
+        return "Фонтанный режим"
+    return "Механизированная добыча"
 
+
+def extract_sensor_values(packet: dict[str, Any]) -> dict[str, float]:
+    """Возвращает словарь {код_датчика: значение}."""
+    return {item["code"]: float(item["value"]) for item in packet.get("sensors", [])}
+
+
+if __name__ == "__main__":
+    p_res = 22.0 + 0.5 * (N % 20)
+    p_bhp = 12.0 + 0.4 * (N % 20)
+    dp = calc_drawdown_mpa(p_res, p_bhp)
+    status = evaluate_telemetry_mode("PUMPING", p_res, p_bhp)
+    print(f"Pпл={p_res} МПа, Pзаб={p_bhp} МПа, dP={dp:.2f} МПа -> {status}")

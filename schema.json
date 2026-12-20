@@ -1,49 +1,129 @@
 {
+
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "WellPassport",
+
+  "title": "TelemetryPacketContract",
+
+  "description": "Контракт данных пакета телеметрии куста скважин (Вариант Б)",
+
   "type": "object",
-  "required": ["well_id", "depth_m", "q_liq", "w_pct", "is_active", "field_name", "pump"],
+
+  "required": [
+
+    "pad_id",
+
+    "well_id",
+
+    "p_res_mpa",
+
+    "p_bhp_mpa",
+
+    "mode",
+
+    "is_online",
+
+    "sensors"
+
+  ],
+
   "additionalProperties": false,
+
   "properties": {
+
+    "pad_id": {
+
+      "type": "string",
+
+      "pattern": "^PAD-\\d+$"
+
+    },
+
     "well_id": {
+
       "type": "string",
+
       "pattern": "^W-\\d{3}$"
+
     },
-    "depth_m": {
+
+    "p_res_mpa": {
+
       "type": "number",
-      "minimum": 0,
-      "maximum": 5000
+
+      "minimum": 5.0,
+
+      "maximum": 60.0
+
     },
-    "q_liq": {
+
+    "p_bhp_mpa": {
+
       "type": "number",
-      "minimum": 0
+
+      "minimum": 1.0,
+
+      "maximum": 60.0
+
     },
-    "w_pct": {
-      "type": "number",
-      "minimum": 0,
-      "maximum": 100
-    },
-    "is_active": {
-      "type": "boolean"
-    },
-    "field_name": {
+
+    "mode": {
+
       "type": "string",
-      "minLength": 3,
-      "maxLength": 100
+
+      "enum": ["FLOWING", "PUMPING", "SHUT_IN"]
+
     },
-    "pump": {
-      "type": "object",
-      "required": ["model", "power_kw"],
-      "additionalProperties": false,
-      "properties": {
-        "model": {
-          "type": "string"
-        },
-        "power_kw": {
-          "type": "number",
-          "minimum": 0
+
+    "is_online": {
+
+      "type": "boolean"
+
+    },
+
+    "sensors": {
+
+      "type": "array",
+
+      "minItems": 2,
+
+      "items": {
+
+        "type": "object",
+
+        "required": ["code", "value", "unit"],
+
+        "additionalProperties": false,
+
+        "properties": {
+
+          "code": {
+
+            "type": "string",
+
+            "minLength": 1
+
+          },
+
+          "value": {
+
+            "type": "number"
+
+          },
+
+          "unit": {
+
+            "type": "string",
+
+            "enum": ["MPa", "C", "m3/d"]
+
+          }
+
         }
+
       }
+
     }
+
   }
+
 }

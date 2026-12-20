@@ -1,11 +1,49 @@
 {
-    "well_id": "W-158",
-    "depth_m": 2400,
-    "q_liq": 143.0,
-    "w_pct": 58,
-    "is_active": true,
-    "pump": {
-        "model": "ЭЦН5-80-1800",
-        "power_kw": 130
-    }
+
+    "pad_id": "PAD-28",
+
+    "well_id": "W-258",
+
+    "p_res_mpa": 20.0,
+
+    "p_bhp_mpa": 50.0,
+
+    "mode": "PUMPING",
+
+    "is_online": true,
+
+    "sensors": [
+
+        {
+
+            "code": "T-01",
+
+            "value": 64.5,
+
+            "unit": "C"
+
+        },
+
+        {
+
+            "code": "Q-01",
+
+            "value": 92.0,
+
+            "unit": "m3/d"
+
+        },
+
+        {
+
+            "code": "P-01",
+
+            "value": 14.0,
+
+            "unit": "MPa"
+
+        }
+
+    ]
+
 }
